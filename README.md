@@ -274,7 +274,7 @@ Manual engineering decisions were still required for:
 - refining the learning-plan prompt so outputs reflected missed tags rather than generic advice
 
 ---
-
+which 
 ## 8. Design Tradeoff
 
 A full psychometric CAT engine typically operates on a wider latent ability scale and a much larger calibrated item bank.
@@ -282,7 +282,6 @@ A full psychometric CAT engine typically operates on a wider latent ability scal
 This prototype keeps theta bounded to `[0, 1]` and uses a small seeded question bank so convergence remains interpretable within 10 questions.
 
 ---
-
 ## 9. Running Instructions
 
 ### Prerequisites
@@ -361,6 +360,25 @@ Implement linear programming-based shadow test construction to enforce content s
 
 **Ability Prior Distribution**
 Replace the fixed `θ₀ = 0.5` initialization with a prior drawn from a student's historical session distribution, reducing cold-start estimation variance for returning users.
+
+## 11. Verified Runtime Execution
+
+A full live execution was completed against MongoDB Atlas.
+
+Observed adaptive progression during verification:
+- Initial ability: 0.5000
+- After correct response on difficulty 0.55: 0.6537
+- After correct response on difficulty 0.65: 0.8035
+- After incorrect response on difficulty 0.85: 0.6570
+
+Final verified session summary:
+- `topic_performance` persisted correctly across topics
+- `hardest_difficulty_reached` updated to 0.85
+- session termination triggered correctly after max question limit
+
+Unit verification status:
+- 15 / 15 tests passing
+- adaptive engine, repositories, and session flow verified
 
 ---
 

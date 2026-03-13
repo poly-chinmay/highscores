@@ -1,10 +1,11 @@
 import pytest
 import asyncio
 from unittest.mock import AsyncMock
+import copy
 
 from app.services.session_manager import SessionManagerService
 from app.services.adaptive import AdaptiveEngine
-from app.models.session_model import UserSessionModel, ResponseStateModel
+from app.models.session_model import UserSessionModel, ResponseStateModel, TopicPerformanceModel
 from app.models.question_model import QuestionModel, OptionModel
 from app.schemas.requests import StartSessionRequest, SubmitAnswerRequest
 from app.schemas.responses import AnswerResultResponse
@@ -23,7 +24,8 @@ class MockSessionRepository:
         return session
 
     async def get_session_by_id(self, session_id: str) -> UserSessionModel | None:
-        return self.sessions.get(session_id)
+        session = self.sessions.get(session_id)
+        return copy.deepcopy(session) if session else None
 
     async def append_response_and_update_ability(
         self, session_id: str, response_model: ResponseStateModel, new_ability: float, topic: str
@@ -42,11 +44,11 @@ class MockSessionRepository:
             session.hardest_attempted = response_model.difficulty
             
         if topic not in session.topic_performance:
-            session.topic_performance[topic] = {"attempted": 0, "correct": 0}
+            session.topic_performance[topic] = TopicPerformanceModel(attempted=0, correct=0)
             
-        session.topic_performance[topic]["attempted"] += 1
+        session.topic_performance[topic].attempted += 1
         if response_model.is_correct:
-            session.topic_performance[topic]["correct"] += 1
+            session.topic_performance[topic].correct += 1
             
         return True
 
@@ -76,6 +78,14 @@ class MockQuestionRepository:
                 correct_answer="B",
                 difficulty=0.6,
                 topic="Logic"
+            ),
+            "q3": QuestionModel(
+                question_id="q3",
+                prompt="Prompt 3",
+                options=[OptionModel(key="C", text="Opt C")],
+                correct_answer="C",
+                difficulty=0.7,
+                topic="Math"
             )
         }
 
@@ -131,8 +141,8 @@ async def test_submit_wrong_answer_updates_theta_downward(manager):
 
 @pytest.mark.asyncio
 async def test_session_locks_after_max_questions(manager):
-    # Enforce a 2-question limit
-    req = StartSessionRequest(student_id="student_123", topic="Math", max_questions=2)
+    # Enforce a 3-question limit
+    req = StartSessionRequest(student_id="student_123", topic="Math", max_questions=3)
     session = await manager.start_new_session(req)
     
     # Answer Q1
@@ -143,7 +153,12 @@ async def test_session_locks_after_max_questions(manager):
     # Answer Q2
     ans_req2 = SubmitAnswerRequest(session_id=session.session_id, question_id="q2", answer="B")
     res2 = await manager.submit_answer(ans_req2)
-    assert res2.session_completed is True
+    assert not res2.session_completed
+    
+    # Answer Q3
+    ans_req3 = SubmitAnswerRequest(session_id=session.session_id, question_id="q3", answer="C")
+    res3 = await manager.submit_answer(ans_req3)
+    assert res3.session_completed is True
     
     updated_session = await manager.session_repo.get_session_by_id(session.session_id)
     assert updated_session.completed is True

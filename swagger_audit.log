@@ -1,0 +1,61 @@
+=============================================
+  AI-Driven Adaptive Diagnostic Engine
+  Interactive API Verification Demo
+=============================================
+
+[1] Initializing New Session...
+    -> Session ID: 901494d7-3eb0-4b6e-9db7-73c7cf822ca0
+    -> Initial Ability (θ): 0.5000
+    -> Session locked to 3 questions.
+
+[Item 1] Requesting optimal adaptive question (closest to θ: 0.5000)...
+    -> Selected Question ID: LOG_001
+    -> Topic: Logic
+    -> Prompt: If all bloops are razzies and no razzies are flubbers, which of t...
+    -> Student submits answer: 'B'
+    -> Graded: CORRECT
+    -> Updated Latent Ability (θ): 0.6537
+
+[Item 2] Requesting optimal adaptive question (closest to θ: 0.6537)...
+    -> Selected Question ID: ARI_002
+    -> Topic: Arithmetic
+    -> Prompt: A train travels at 60 mph for 2 hours, then increases its speed t...
+    -> Student submits answer: 'B'
+    -> Graded: CORRECT
+    -> Updated Latent Ability (θ): 0.8035
+
+[Item 3] Requesting optimal adaptive question (closest to θ: 0.8035)...
+    -> Selected Question ID: ARI_003
+    -> Topic: Arithmetic
+    -> Prompt: A company requires all passwords to be exactly 4 characters long,...
+    -> Student submits answer: 'B'
+    -> Graded: INCORRECT
+    -> Updated Latent Ability (θ): 0.6570
+
+[Final] Retrieving Completed Session Summary...
+    -> Output Payload:
+{
+    "session_id": "901494d7-3eb0-4b6e-9db7-73c7cf822ca0",
+    "final_ability": 0.6569572962000165,
+    "topic_performance": {
+        "Algebra": {
+            "attempted": 0,
+            "correct": 0
+        },
+        "Logic": {
+            "attempted": 1,
+            "correct": 1
+        },
+        "Arithmetic": {
+            "attempted": 2,
+            "correct": 1
+        }
+    },
+    "hardest_difficulty_reached": 0.85,
+    "ai_learning_plan": null
+}
+
+=============================================
+  Verification Sequence Complete
+=============================================
+

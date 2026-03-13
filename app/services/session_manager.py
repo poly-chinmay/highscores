@@ -4,7 +4,7 @@ from typing import Optional, Dict
 
 from app.models.session_model import UserSessionModel, ResponseStateModel
 from app.schemas.requests import StartSessionRequest, SubmitAnswerRequest
-from app.schemas.responses import NextQuestionResponse, AnswerResultResponse, SessionSummaryResponse
+from app.schemas.responses import NextQuestionResponse, AnswerResultResponse, SessionSummaryResponse, OptionResponse
 from app.repositories.session_repo import SessionRepository
 from app.repositories.question_repo import QuestionRepository
 from app.services.adaptive import AdaptiveEngine
@@ -71,7 +71,13 @@ class SessionManagerService:
         return NextQuestionResponse(
             question_id=question.question_id,
             prompt=question.prompt,
-            options=question.options,
+            options=[
+                OptionResponse(
+                    key=opt.key,
+                    text=opt.text
+                )
+                for opt in question.options
+            ],
             topic=question.topic
         )
 
