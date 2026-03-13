@@ -230,13 +230,14 @@ Returns the completed session summary and AI-generated remediation plan.
 
 ## 6. AI Integration
 
-On session completion, the engine assembles a structured context payload from session state and dispatches it to the OpenAI Chat Completions API (`gpt-4o`). The prompt is constructed programmatically — not templated ad hoc — and includes:
+The current prototype isolates the AI integration layer structurally but does not invoke external inference during runtime.
 
-- **Weak topics:** Topics where `correct / total < 0.5`
-- **Hardest difficulty reached:** Max `b` value across all answered questions
-- **Missed tags:** Tags associated with incorrectly answered questions
+A nullable `ai_learning_plan` field is already exposed in the final session summary, and `ai_plan.py` is reserved for post-assessment prompt generation once an API-backed inference layer is enabled.
 
-The model is instructed via system prompt to return a structured learning plan as plain text covering: concept gaps to address, recommended practice difficulty range, and topic sequencing advice. The output is stored on the session document and returned in the result response.
+The intended context payload includes:
+- weak topics (correct / attempted < 0.5)
+- hardest difficulty reached
+- missed concept tags
 
 Example prompt payload generation:
 
@@ -274,7 +275,7 @@ Manual engineering decisions were still required for:
 - refining the learning-plan prompt so outputs reflected missed tags rather than generic advice
 
 ---
-which 
+
 ## 8. Design Tradeoff
 
 A full psychometric CAT engine typically operates on a wider latent ability scale and a much larger calibrated item bank.
@@ -299,9 +300,9 @@ cp .env.example .env
 Populate `.env`:
 
 ```env
-MONGODB_URI=mongodb://localhost:27017
+MONGODB_URI=
 MONGODB_DB_NAME=adaptive_engine
-OPENAI_API_KEY=sk-...
+OPENAI_API_KEY=
 ```
 
 ### Install Dependencies
